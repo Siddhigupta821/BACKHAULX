@@ -1,0 +1,3 @@
+# Intentionally empty during Backend Initialization.
+# Flyway migrations (e.g., V1__init_schema.sql, V2__seed_sample_data.sql) will be added in the next phase.
+

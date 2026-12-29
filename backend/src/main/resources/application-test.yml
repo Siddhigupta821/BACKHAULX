@@ -1,0 +1,10 @@
+# Test profile: keep SQL output quiet and avoid assuming a running database during slice tests
+
+spring:
+  flyway:
+    enabled: false
+
+logging:
+  level:
+    com.backhaulx: INFO
+

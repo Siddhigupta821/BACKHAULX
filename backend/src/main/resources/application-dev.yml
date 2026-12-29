@@ -1,0 +1,13 @@
+# Local development profile: activate with SPRING_PROFILES_ACTIVE=dev
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.backhaulx: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+

@@ -1,0 +1,52 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: backhaulx-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/backhaulx?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    # Disable Open-Session-in-View to prevent hidden N+1 queries and held DB connections
+    open-in-view: false
+    hibernate:
+      # Flyway owns schema creation and migrations; Hibernate only validates entities
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # Keeps Flyway clean when db/migration/ is intentionally empty during initial setup
+    baseline-on-migrate: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: BackhaulX Backend
+    version: 0.1.0-SNAPSHOT
+    description: Turning Empty Miles into Smart Deliveries
+
