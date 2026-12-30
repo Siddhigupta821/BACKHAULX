@@ -63,6 +63,7 @@ Read in this order for the smoothest learning curve:
 2. [business-requirements.md](docs/business-requirements.md) — Functional requirements, business rules, state machines, and uncovered edge cases.
 3. [system-architecture.md](docs/system-architecture.md) — Modular monolith architecture, package layout, request lifecycle, concurrency strategy, and technical risks.
 4. [database-design.md](docs/database-design.md) — Normalized MySQL 8 schema, ER diagram, capacity accounting, locking, indexes, and sample SQL DDL.
+   - [database-setup.md](docs/database-setup.md) — Local MySQL 8 setup, Flyway migrations, verification queries, DB tests, and troubleshooting.
 5. [matching-algorithm.md](docs/matching-algorithm.md) — Deterministic filtering, scoring formula, normalization, weights, explainability, and time complexity.
 6. [pricing-engine.md](docs/pricing-engine.md) — Transparent pricing formula, price ranges, surcharge logic, and historical price analytics.
 7. [api-design.md](docs/api-design.md) — RESTful endpoint catalog, DTO conventions, error format, pagination, and OpenAPI plan.

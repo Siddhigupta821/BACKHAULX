@@ -512,6 +512,12 @@ CREATE TABLE route_cache (
   - `idx_trips_search (status, departure_time, available_weight_kg)` speeds up queries like *"Find `SCHEDULED`/`PARTIALLY_BOOKED` trips departing between T1 and T2 with at least 200 kg free."* Putting equality (`status`) first, then range columns follows the B-tree sweet spot.
   - `idx_bookings_expiry (status, approval_expires_at)` makes the 5-minute expiration scheduler scan *only* expired `PENDING_APPROVAL` rows instead of doing a full table scan.
   - `idx_delivery_events_booking (booking_id, created_at)` retrieves a booking's timeline already sorted chronologically.
+- **Additional Indexes Added in `V3__add_performance_indexes.sql`:**
+  - `idx_trucks_verification (verification_status, availability_status)` on `trucks` — speeds up admin verification and available-fleet queries.
+  - `idx_loads_route (status, pickup_name, drop_name)` on `load_requests` — speeds up corridor discovery for open loads.
+  - `idx_payments_ref (transaction_ref)` on `payment_records` — fast payment reference lookup/reconciliation.
+  - `idx_payments_status (status, created_at)` on `payment_records` — pending settlement queue scans sorted oldest-first.
+  - `idx_route_cache_fetched (fetched_at)` on `route_cache` — efficient expiry cleanup for stale cached routes.
 - **Don't over-index:** Every extra index slows down `INSERT`/`UPDATE` slightly. Add more indexes only after checking `EXPLAIN` output on real queries.
 
 ## 4.6 Concurrency & Transaction Example (SQL View)

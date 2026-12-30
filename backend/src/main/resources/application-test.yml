@@ -8,3 +8,14 @@ logging:
   level:
     com.backhaulx: INFO
 
+backhaulx:
+  jwt:
+    # TEST-ONLY dummy key (>= 256 bits). Never used in dev or prod profiles.
+    secret: test-only-backhaulx-jwt-signing-key-at-least-32-bytes-long-0123456789
+    expiration-ms: 3600000
+  security:
+    # Faster hashing strictly for automated tests
+    bcrypt-strength: 4
+  cors:
+    allowed-origins: http://localhost:5173
+

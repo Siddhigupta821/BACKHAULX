@@ -30,11 +30,13 @@ sequenceDiagram
 ```
 
 ### Key JWT Security Details
-- **Password hashing:** `BCryptPasswordEncoder` (default strength `10`–`12`, per-user random salt, deliberately slow against brute force).
-- **Signing algorithm:** HMAC-SHA256 (`HS256`) using a **≥ 256-bit cryptographically random secret** loaded from an environment variable (`JWT_SECRET`) — **never hardcoded in Git!**
+- **Password hashing:** `BCryptPasswordEncoder` (configurable strength via `backhaulx.security.bcrypt-strength`, default `10`, per-user random salt, deliberately slow against brute force).
+- **Password strength policy (`PasswordPolicy`):** 8–72 characters (capped at 72 to stay within BCrypt's input limit), requiring at least 1 uppercase letter, 1 lowercase letter, 1 digit, and 1 special character. Phone numbers require 10–15 digits (optional leading `+`).
+- **Signing algorithm:** HMAC-SHA256 (`HS256`, via maintained `jjwt 0.12.6`) using a **≥ 256-bit (32+ byte) cryptographically random secret** loaded from `JWT_SECRET` — **never hardcoded in Git!** Expiration defaults to `JWT_EXPIRATION_MS=3600000` (60 min).
 - **Claims stored:** `sub` (userId), `email`, `role`, `iat`, `exp`. **Never put passwords, phone numbers, or sensitive PII inside a JWT** (JWTs are base64-encoded, *not encrypted*!).
 - **Stateless session policy:** `SessionCreationPolicy.STATELESS` (no HTTP session state on server).
-- **Account suspension check:** In `JwtAuthenticationFilter` (or `CustomUserDetailsService`), verify `user.status == ACTIVE` so a suspended user is blocked immediately rather than waiting for token expiry.
+- **Account suspension check:** `JwtAuthenticationFilter` checks `user.status == ACTIVE` and matching `role` in MySQL so suspended users are blocked **immediately** rather than waiting for token expiry. On login, suspension is checked *after* password verification so wrong guesses never leak account existence or status.
+- **Admin account protection:** Public registration rejects `ADMIN` with `403 Forbidden`; admins must be created via a controlled administrative process, and cannot suspend their own account.
 - **CSRF:** Disabled cleanly *only* because this is a stateless Bearer-token REST API (not cookie-based sessions).
 - **CORS:** Explicitly allow only the React dev origin (`http://localhost:5173` / configured production domain) — never `*` with credentials!
 

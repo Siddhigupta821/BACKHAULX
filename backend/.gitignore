@@ -1,21 +1,22 @@
-# Maven build output
-target/
-
-# Local secrets & overrides (NEVER commit real credentials!)
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
 application-local.yml
 application-local.properties
 
-# IntelliJ IDEA
-.idea/
-*.iml
+# Java build files
+target/
 out/
 
-# VS Code
+# IDE files
+.idea/
 .vscode/
+*.iml
 
 # OS files
 .DS_Store
 Thumbs.db
-*.log
 
+# Logs
+*.log
