@@ -4,6 +4,7 @@ import com.backhaulx.booking.entity.Booking;
 import com.backhaulx.booking.entity.BookingStatus;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +21,19 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     Optional<Booking> findByIdForUpdate(@Param("id") Long id);
 
     List<Booking> findByTripIdAndStatus(Long tripId, BookingStatus status);
+
+    boolean existsByTripIdAndStatusIn(Long tripId, Collection<BookingStatus> statuses);
+
+    @Query("""
+            SELECT COUNT(b) > 0 FROM Booking b
+            JOIN b.trip t
+            WHERE t.truck.id = :truckId
+              AND b.status IN :statuses
+            """)
+    boolean existsByTruckIdAndStatusIn(
+            @Param("truckId") Long truckId,
+            @Param("statuses") Collection<BookingStatus> statuses
+    );
 
     List<Booking> findByShipperIdAndStatus(Long shipperId, BookingStatus status);
 

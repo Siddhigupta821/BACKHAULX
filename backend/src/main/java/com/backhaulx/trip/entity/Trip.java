@@ -213,6 +213,10 @@ public class Trip {
         return maxDeviationKm;
     }
 
+    public void setMaxDeviationKm(BigDecimal maxDeviationKm) {
+        this.maxDeviationKm = maxDeviationKm;
+    }
+
     public BigDecimal getCumulativeDetourKm() {
         return cumulativeDetourKm;
     }
@@ -223,6 +227,10 @@ public class Trip {
 
     public BigDecimal getMaxWeightKg() {
         return maxWeightKg;
+    }
+
+    public void setMaxWeightKg(BigDecimal maxWeightKg) {
+        this.maxWeightKg = maxWeightKg;
     }
 
     public BigDecimal getReservedWeightKg() {
@@ -261,8 +269,16 @@ public class Trip {
         return departureTime;
     }
 
+    public void setDepartureTime(Instant departureTime) {
+        this.departureTime = departureTime;
+    }
+
     public Instant getEstimatedArrivalTime() {
         return estimatedArrivalTime;
+    }
+
+    public void setEstimatedArrivalTime(Instant estimatedArrivalTime) {
+        this.estimatedArrivalTime = estimatedArrivalTime;
     }
 
     public boolean isReturnTrip() {

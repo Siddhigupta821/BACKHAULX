@@ -51,26 +51,29 @@
 | `GET` | `/admin/users` | `ADMIN` | List/filter users (paginated). |
 | `PATCH` | `/admin/users/{id}/status` | `ADMIN` | Suspend or reactivate a user. |
 
-### Trucks (`/api/v1/trucks`)
+### Trucks (`/api/v1/trucks`, `/api/v1/admin/trucks`) — *Implemented (Phase 5)*
 | Method | Endpoint | Auth / Role | Purpose |
 |---|---|---|---|
-| `POST` | `/trucks` | `TRUCK_OWNER` | Register a truck. |
-| `GET` | `/trucks/my` | `TRUCK_OWNER` | List owner's trucks. |
+| `POST` | `/trucks` | `TRUCK_OWNER` | Register a truck (`ownerId` derived from JWT; starts `PENDING`/`AVAILABLE`; unique reg no; validates `CargoCategory` names). |
+| `GET` | `/trucks/my` | `TRUCK_OWNER` | Paginated list of authenticated owner's trucks. |
 | `GET` | `/trucks/{id}` | Owner / `ADMIN` | View truck details. |
-| `PUT` | `/trucks/{id}` | Owner | Update truck details (restricted if active trips exist). |
-| `PATCH` | `/trucks/{id}/availability` | Owner | Toggle `AVAILABLE` / `IN_MAINTENANCE` / `INACTIVE`. |
-| `PATCH` | `/admin/trucks/{id}/verification` | `ADMIN` | Verify or reject a truck. |
+| `PUT` | `/trucks/{id}` | Owner | Update category, capacities, allowed cargo (blocked with `409` if active trips/bookings exist; never modifies owner or verification status). |
+| `PATCH` | `/trucks/{id}/availability` | Owner | Set `AVAILABLE` / `IN_MAINTENANCE` / `INACTIVE` (blocked with `409` when leaving `AVAILABLE` with active trips/bookings). |
+| `GET` | `/admin/trucks/pending` | `ADMIN` | Paginated list of `PENDING` verification trucks. |
+| `PATCH` | `/admin/trucks/{id}/verify` | `ADMIN` | Mark truck `VERIFIED` (`409` if already verified). |
+| `PATCH` | `/admin/trucks/{id}/reject` | `ADMIN` | Mark truck `REJECTED` (`409` if already rejected or active trips/bookings exist). |
 
-### Trips (`/api/v1/trips`)
+### Trips (`/api/v1/trips`) — *Implemented (Phase 5)*
 | Method | Endpoint | Auth / Role | Purpose |
 |---|---|---|---|
-| `POST` | `/trips` | `TRUCK_OWNER` | Publish a new trip (snapshots `maxWeightKg <= truck.maxWeightKg`). |
-| `GET` | `/trips` | Authenticated | Search open trips (`origin`, `destination`, `departureFrom`, `departureTo`, `minWeightKg`). |
-| `GET` | `/trips/my` | `TRUCK_OWNER` | List owner's trips (all statuses). |
-| `GET` | `/trips/{id}` | Authenticated | View trip details (capacity breakdown, stops count; PII masked for non-participants). |
-| `PATCH` | `/trips/{id}/start` | Owner | Transition trip to `IN_PROGRESS`. |
-| `PATCH` | `/trips/{id}/complete` | Owner | Complete trip (only when all bookings are terminal). |
-| `POST` | `/trips/{id}/cancel` | Owner / `ADMIN` | Cancel trip and cascade-cancel eligible bookings (releasing capacity). |
+| `POST` | `/trips` | `TRUCK_OWNER` | Publish trip for own `AVAILABLE` (and `VERIFIED`, configurable) truck; validates schedule & capacity `<= truck`; computes `baseDistanceKm` server-side via `RoutingPort` (`HAVERSINE_FALLBACK` until Phase 12 OSRM). |
+| `GET` | `/trips/my` | `TRUCK_OWNER` | Paginated list of owner's trips (optional `status` filter). |
+| `GET` | `/trips/available` | Authenticated | DB-side paginated search (`origin`, `destination`, `departureDate`, `vehicleCategory`, `minAvailableWeight`, `minAvailableVolume`, `status`). |
+| `GET` | `/trips/{id}` | Authenticated | View safe trip details (no owner email/phone/PII). |
+| `PUT` | `/trips/{id}` | Owner | Update schedule/deviation/capacity/notes (checks optional `version` + `@Version` optimistic lock → `409 CONCURRENT_MODIFICATION`; never edits `reserved_*` or generated columns). |
+| `PATCH` | `/trips/{id}/cancel` | Owner / `ADMIN` | Cancel trip (`409` if `IN_PROGRESS`, `COMPLETED`, `CANCELLED`, or active bookings exist); preserves row history. |
+| `PATCH` | `/trips/{id}/start` | Owner | *(Planned Phase 10)* Transition trip to `IN_PROGRESS`. |
+| `PATCH` | `/trips/{id}/complete` | Owner | *(Planned Phase 10)* Complete trip once all bookings are terminal. |
 
 ### Load Requests (`/api/v1/load-requests`)
 | Method | Endpoint | Auth / Role | Purpose |
