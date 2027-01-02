@@ -200,40 +200,80 @@ public class LoadRequest {
         return pickupName;
     }
 
+    public void setPickupName(String pickupName) {
+        this.pickupName = pickupName;
+    }
+
     public String getPickupAddress() {
         return pickupAddress;
+    }
+
+    public void setPickupAddress(String pickupAddress) {
+        this.pickupAddress = pickupAddress;
     }
 
     public BigDecimal getPickupLat() {
         return pickupLat;
     }
 
+    public void setPickupLat(BigDecimal pickupLat) {
+        this.pickupLat = pickupLat;
+    }
+
     public BigDecimal getPickupLng() {
         return pickupLng;
+    }
+
+    public void setPickupLng(BigDecimal pickupLng) {
+        this.pickupLng = pickupLng;
     }
 
     public String getDropName() {
         return dropName;
     }
 
+    public void setDropName(String dropName) {
+        this.dropName = dropName;
+    }
+
     public String getDropAddress() {
         return dropAddress;
+    }
+
+    public void setDropAddress(String dropAddress) {
+        this.dropAddress = dropAddress;
     }
 
     public BigDecimal getDropLat() {
         return dropLat;
     }
 
+    public void setDropLat(BigDecimal dropLat) {
+        this.dropLat = dropLat;
+    }
+
     public BigDecimal getDropLng() {
         return dropLng;
+    }
+
+    public void setDropLng(BigDecimal dropLng) {
+        this.dropLng = dropLng;
     }
 
     public BigDecimal getDirectDistanceKm() {
         return directDistanceKm;
     }
 
+    public void setDirectDistanceKm(BigDecimal directDistanceKm) {
+        this.directDistanceKm = directDistanceKm;
+    }
+
     public CargoCategory getProductCategory() {
         return productCategory;
+    }
+
+    public void setProductCategory(CargoCategory productCategory) {
+        this.productCategory = productCategory;
     }
 
     public String getDescription() {
@@ -246,6 +286,10 @@ public class LoadRequest {
 
     public BigDecimal getWeightKg() {
         return weightKg;
+    }
+
+    public void setWeightKg(BigDecimal weightKg) {
+        this.weightKg = weightKg;
     }
 
     public BigDecimal getLengthCm() {
@@ -308,8 +352,16 @@ public class LoadRequest {
         return pickupDeadline;
     }
 
+    public void setPickupDeadline(Instant pickupDeadline) {
+        this.pickupDeadline = pickupDeadline;
+    }
+
     public Instant getDeliveryDeadline() {
         return deliveryDeadline;
+    }
+
+    public void setDeliveryDeadline(Instant deliveryDeadline) {
+        this.deliveryDeadline = deliveryDeadline;
     }
 
     public BigDecimal getEstimatedDedicatedPriceInr() {

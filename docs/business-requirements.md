@@ -28,10 +28,10 @@
 - **FR-C3:** The trip tracks `max_weight_kg`, `reserved_weight_kg`, and `available_weight_kg` (`max - reserved`).
 - **FR-C4:** Owners can cancel a trip only if no bookings are `PICKED_UP` or `IN_TRANSIT`; cancelling a trip with `PENDING_APPROVAL` or `CONFIRMED` bookings must cancel those bookings, release capacity, and record cancellation events/reasons.
 
-### Module D — Load Management
-- **FR-D1:** Shippers can create load requests with pickup & drop locations (name + lat/lng), product category, description, weight (kg), dimensions (L × W × H in cm → computed volume m³), pickup deadline, delivery deadline, perishable flag, shelf-life/max-transit hours (if perishable), and special handling needs (e.g., `FRAGILE`, `COLD_CHAIN`, `KEEP_DRY`).
-- **FR-D2:** Shippers can edit or cancel a `LoadRequest` only while it is in `OPEN` or `MATCHED` status (not yet part of an active confirmed/picked-up booking).
-- **FR-D3:** A load request can specify `estimated_dedicated_price` (calculated by the pricing engine) to track savings once booked.
+### Module D — Load Management *(Implemented in Phase 6)*
+- **FR-D1:** Shippers (`SHIPPER`) can create load requests via `POST /api/v1/loads` with pickup & drop locations (name, address, lat/lng), product category (`CargoCategory`), description, weight (kg), optional dimensions (L × W × H in cm → computed volume m³; partial dimensions rejected) or explicit volume (m³), pickup deadline (future UTC), delivery deadline (`> pickup_deadline`), perishable flag, `max_transit_hours` (allowed only when perishable), and validated `special_handling` flags (`COLD_CHAIN`, `FRAGILE`, `KEEP_DRY`, `UPRIGHT`, `TEMPERATURE_SENSITIVE`, `HAZMAT_SEALED`).
+- **FR-D2:** Shippers can edit (`PUT /api/v1/loads/{id}`) or cancel (`PATCH /api/v1/loads/{id}/cancel`, preserving row history) a `LoadRequest` only while it is in `OPEN` status with no active booking guard (`active_load_guard`). `ADMIN` can inspect and cancel eligible `OPEN` loads.
+- **FR-D3:** `direct_distance_km` is computed server-side via `RoutingPort` (`HAVERSINE_FALLBACK` until Phase 12 OSRM). `estimated_dedicated_price` will be populated by the Pricing Engine in Phase 9.
 
 ### Module E — Intelligent Matching Engine
 - **FR-E1:** Given a `LoadRequest`, find and rank compatible `Trip`s (shipper view).

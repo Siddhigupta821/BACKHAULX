@@ -75,15 +75,41 @@
 | `PATCH` | `/trips/{id}/start` | Owner | *(Planned Phase 10)* Transition trip to `IN_PROGRESS`. |
 | `PATCH` | `/trips/{id}/complete` | Owner | *(Planned Phase 10)* Complete trip once all bookings are terminal. |
 
-### Load Requests (`/api/v1/load-requests`)
+### Load Requests (`/api/v1/loads`) — *Implemented (Phase 6)*
 | Method | Endpoint | Auth / Role | Purpose |
 |---|---|---|---|
-| `POST` | `/load-requests` | `SHIPPER` | Create a new load request. |
-| `GET` | `/load-requests/my` | `SHIPPER` | List shipper's own loads. |
-| `GET` | `/load-requests` | `TRUCK_OWNER` / `ADMIN` | Discover `OPEN` loads (area/weight/perishable filters; street addresses masked!). |
-| `GET` | `/load-requests/{id}` | Owner / Matched participant / `ADMIN` | View load details (full street address only once booked/confirmed). |
-| `PUT` | `/load-requests/{id}` | Owner | Update load (only when `OPEN`). |
-| `POST` | `/load-requests/{id}/cancel` | Owner / `ADMIN` | Cancel load (only when `OPEN`). |
+| `POST` | `/loads` | `SHIPPER` | Create load request (`shipperId` derived from JWT; forces `OPEN`; computes `volumeM3` from L×W×H when supplied & `directDistanceKm` via `RoutingPort`; validates deadlines, handling flags, positive quantities). |
+| `GET` | `/loads/my` | `SHIPPER` | Paginated list of own loads (optional `status` filter; max size `100`; whitelisted sort fields: `id`, `weightKg`, `volumeM3`, `pickupDeadline`, `deliveryDeadline`, `status`, `createdAt`). |
+| `GET` | `/loads/{id}` | Owner / `ADMIN` | View safe `LoadResponse` DTO (no shipper contact/auth PII; `403` for other shippers/owners). |
+| `PUT` | `/loads/{id}` | Owner | Update cargo, dimensions, locations, handling, and deadlines (only when `OPEN` with no active booking guard; checks optional `version` + `@Version` → `409 CONCURRENT_MODIFICATION`; recomputes `directDistanceKm` when coordinates change). |
+| `PATCH` | `/loads/{id}/cancel` | Owner / `ADMIN` | Cancel `OPEN` load with no active booking guard (preserves row history; repeated/invalid cancel returns `409`). |
+| `GET` | `/loads` | `TRUCK_OWNER` / `ADMIN` | *(Planned Phase 7)* Masked discovery endpoint for matching candidates. |
+
+Sample `POST /api/v1/loads` request:
+```json
+{
+  "title": "Lucknow Potatoes",
+  "pickupName": "Lucknow",
+  "pickupAddress": "Dubagga Mandi",
+  "pickupLat": 26.846700,
+  "pickupLng": 80.946200,
+  "dropName": "Delhi",
+  "dropAddress": "Azadpur Mandi",
+  "dropLat": 28.704100,
+  "dropLng": 77.102500,
+  "productCategory": "VEGETABLES",
+  "description": "4 sacks fresh potatoes",
+  "weightKg": 200.00,
+  "lengthCm": 100.00,
+  "widthCm": 50.00,
+  "heightCm": 60.00,
+  "perishable": true,
+  "maxTransitHours": 24,
+  "specialHandling": "KEEP_DRY,FRAGILE",
+  "pickupDeadline": "2027-01-04T14:00:00Z",
+  "deliveryDeadline": "2027-01-06T02:00:00Z"
+}
+```
 
 ### Matching (`/api/v1/matching`)
 | Method | Endpoint | Auth / Role | Purpose |

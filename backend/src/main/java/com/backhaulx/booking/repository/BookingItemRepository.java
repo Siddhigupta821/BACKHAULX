@@ -16,6 +16,8 @@ public interface BookingItemRepository extends JpaRepository<BookingItem, Long> 
 
     Optional<BookingItem> findByActiveLoadGuard(Long loadRequestId);
 
+    boolean existsByActiveLoadGuard(Long loadRequestId);
+
     @Query("""
             SELECT bi FROM BookingItem bi
             JOIN FETCH bi.booking b

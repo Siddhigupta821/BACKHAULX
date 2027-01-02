@@ -8,7 +8,7 @@ BackhaulX is an intelligent, freight-matching backend platform built as a **Modu
 
 ## Project Status
 
-**Current Phase:** Phase 5 completed — Database layer (`V1`–`V3`), Authentication & User Management (JWT/RBAC), and Truck & Trip Management APIs implemented and verified (`39/39` tests passing). Next phase: Load Request Management.
+**Current Phase:** Phase 6 completed — Database layer (`V1`–`V3`), Authentication & User Management (JWT/RBAC), Truck & Trip Management, and Load Request Management APIs implemented. Next phase: Intelligent Matching Engine.
 
 ---
 
